@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Typing Speed Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #0f172a 75%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .time-toggle {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .time-btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .time-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .stat-card strong {
+      font-size: 26px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #38bdf8;
+    }
+
+    .typing-box {
+      position: relative;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      cursor: text;
+      min-height: 150px;
+    }
+
+    .typing-box:focus-within {
+      border-color: #38bdf8;
+    }
+
+    .quote-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      line-height: 1.75;
+      color: #64748b;
+      user-select: none;
+      letter-spacing: 0.3px;
+    }
+
+    .quote-display span.correct {
+      color: #4ade80;
+    }
+
+    .quote-display span.incorrect {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.18);
+      border-radius: 3px;
+      text-decoration: underline;
+    }
+
+    .quote-display span.current {
+      border-left: 2px solid #38bdf8;
+      color: #e2e8f0;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .hidden-input {
+      position: absolute;
+      opacity: 0;
+      z-index: -1;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button.action-btn {
+      padding: 11px 24px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button.action-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-restart {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #0f172a;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Result Modal */
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #facc15, #f97316);
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .result-box h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .result-box p {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 520px) {
+      .quote-display { font-size: 15px; }
+      .stat-card strong { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Typing Speed Test</h1>
+      <div class="time-toggle">
+        <button class="time-btn active" data-time="30">3
